@@ -7,6 +7,10 @@ return [
         'api_url' => env('TELEGRAM_API_URL', 'https://api.telegram.org'),
     ],
 
+    'leaflens' => [
+        'url' => env('LEAFLENS_API_URL'),
+    ],
+
     'webpush' => [
         'subject' => env('VAPID_SUBJECT'),
         'public_key' => env('VAPID_PUBLIC_KEY'),

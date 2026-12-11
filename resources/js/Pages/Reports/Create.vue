@@ -673,6 +673,12 @@ const updateCategory = () => {
             class="max-h-64 w-full rounded-xl border border-slate-700 object-cover"
           />
           <p class="text-xs text-slate-500">Maksimum 5MB · JPEG, PNG, WebP</p>
+          <p class="text-xs text-slate-500">
+            Setelah laporan terkirim, foto dapat dianalisis LeafLens jika API
+            LeafLens sudah diatur oleh administrator. Foto juga akan tercatat
+            di riwayat scan LeafLens dan diproses oleh penyedia AI yang
+            dikonfigurasi di LeafLens.
+          </p>
           <p v-if="form.errors.photo" class="text-xs text-rose-400">
             {{ form.errors.photo }}
           </p>

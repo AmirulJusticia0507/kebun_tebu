@@ -1,9 +1,11 @@
 <?php
 
+use App\Jobs\AnalyzeReportPhotoWithLeafLens;
 use App\Models\Block;
 use App\Models\Category;
 use App\Models\Report;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 
 it('user can access login page', function () {
@@ -182,6 +184,29 @@ it('report creation with valid photo', function () {
     $response->assertRedirect();
     $report = Report::where('title', 'Test Photo Upload')->first();
     $this->assertNotNull($report->photo_url);
+});
+
+it('queues LeafLens analysis for a report photo when the API is configured', function () {
+    Storage::fake('public');
+    Queue::fake();
+    config(['services.leaflens.url' => 'http://leaflens.test']);
+
+    $user = makeFieldOfficer();
+    $category = Category::factory()->create();
+
+    $response = $this->actingAs($user)->post('/reports', [
+        'title' => 'Kondisi daun tebu',
+        'category_id' => $category->id,
+        'latitude' => -7.7956,
+        'longitude' => 110.3695,
+        'photo' => UploadedFile::fake()->image('tebu.jpg'),
+    ]);
+
+    $response->assertRedirect();
+    $report = Report::where('title', 'Kondisi daun tebu')->firstOrFail();
+
+    expect($report->leaflens_status)->toBe('queued');
+    Queue::assertPushed(AnalyzeReportPhotoWithLeafLens::class, fn ($job) => $job->reportId === $report->id);
 });
 
 it('report checklist_answers storage', function () {

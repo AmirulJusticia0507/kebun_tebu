@@ -262,6 +262,15 @@ docker build -t kebun-tebu .
 docker-compose up -d
 ```
 
+Foto laporan dapat dianalisis secara asinkron oleh LeafLens setelah dikirim.
+Isi `LEAFLENS_API_URL` di `.env` dengan URL yang dapat dijangkau container
+Kebun Tebu, misalnya `http://host.docker.internal:8000` saat LeafLens berjalan
+di Docker Desktop pada komputer yang sama. Kosongkan nilai ini untuk
+menonaktifkan integrasi. Worker queue memproses analisis; hasil dan statusnya
+muncul di detail laporan. LeafLens juga mencatat scan dan salinan foto pada
+penyimpanannya sendiri. Foto dan koordinat laporan dikirim ke LeafLens; gambar
+diproses oleh penyedia AI yang dikonfigurasi di sana.
+
 ---
 
 ## 🧪 Testing

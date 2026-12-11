@@ -1,10 +1,33 @@
 <script setup>
-import { useForm, Head, Link } from "@inertiajs/vue3";
+import { useForm, Head, Link, router } from "@inertiajs/vue3";
+import { onBeforeUnmount, onMounted } from "vue";
 import AppLayout from "@/Layouts/AppLayout.vue";
 
 const props = defineProps({
   user: Object,
   report: Object,
+});
+
+let analysisPoll = null;
+let analysisPollCount = 0;
+
+onMounted(() => {
+  analysisPoll = window.setInterval(() => {
+    if (
+      !["queued", "analyzing"].includes(props.report.leaflens_status) ||
+      analysisPollCount >= 24
+    ) {
+      window.clearInterval(analysisPoll);
+      return;
+    }
+
+    analysisPollCount++;
+    router.reload({ only: ["report"], preserveScroll: true });
+  }, 5000);
+});
+
+onBeforeUnmount(() => {
+  if (analysisPoll) window.clearInterval(analysisPoll);
 });
 
 const statusForm = useForm({
@@ -191,6 +214,66 @@ const statusClass = (s) =>
             />
           </a>
         </div>
+
+        <!-- LeafLens AI Analysis -->
+        <section
+          v-if="report.leaflens_status"
+          class="border-b border-gray-100 p-6"
+        >
+          <h2 class="text-xs font-medium uppercase text-gray-500">
+            Analisis foto LeafLens
+          </h2>
+
+          <p
+            v-if="['queued', 'analyzing'].includes(report.leaflens_status)"
+            class="mt-2 text-sm text-amber-700"
+            role="status"
+          >
+            {{ report.leaflens_status === "queued" ? "Menunggu antrean analisis…" : "LeafLens sedang menganalisis foto…" }}
+            Halaman diperbarui otomatis.
+          </p>
+          <p
+            v-else-if="report.leaflens_status === 'not_configured'"
+            class="mt-2 text-sm text-gray-600"
+          >
+            Integrasi LeafLens belum dikonfigurasi oleh administrator.
+          </p>
+          <p
+            v-else-if="report.leaflens_status === 'failed'"
+            class="mt-2 text-sm text-rose-700"
+          >
+            Analisis belum berhasil. Foto dan laporan tetap tersimpan.
+          </p>
+
+          <div v-if="report.leaflens_analysis" class="mt-4 space-y-3">
+            <div>
+              <p class="font-semibold text-gray-900">
+                {{ report.leaflens_analysis.plant_name }}
+                <span v-if="report.leaflens_analysis.scientific_name" class="font-normal italic text-gray-600">
+                  ({{ report.leaflens_analysis.scientific_name }})
+                </span>
+              </p>
+              <p class="mt-1 text-sm text-gray-700">
+                Kondisi: {{ report.leaflens_analysis.health_status || "Tidak diketahui" }}
+                · Keyakinan {{ Math.round((report.leaflens_analysis.confidence_score || 0) * 100) }}%
+              </p>
+            </div>
+            <p class="text-sm text-gray-700">
+              {{ report.leaflens_analysis.care_summary }}
+            </p>
+            <ul
+              v-if="report.leaflens_analysis.treatment_steps?.length"
+              class="list-inside list-disc space-y-1 text-sm text-gray-700"
+            >
+              <li v-for="(step, index) in report.leaflens_analysis.treatment_steps" :key="index">
+                {{ step }}
+              </li>
+            </ul>
+            <p class="text-xs text-gray-500">
+              Hasil AI adalah panduan awal. Verifikasi kondisi lapangan sebelum mengambil tindakan.
+            </p>
+          </div>
+        </section>
 
         <!-- Catatan Admin -->
         <div v-if="report.admin_note" class="p-6 border-b border-gray-100">

@@ -24,6 +24,8 @@ class Report extends Model
         'longitude',
         'block_code',
         'photo_url',
+        'leaflens_analysis',
+        'leaflens_status',
         'status',
         'admin_note',
         'handled_by',
@@ -43,6 +45,7 @@ class Report extends Model
             'resolved_at' => 'datetime',
             'sla_deadline' => 'datetime',
             'checklist_answers' => 'array',
+            'leaflens_analysis' => 'array',
             'deleted_at' => 'datetime',
         ];
     }

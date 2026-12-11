@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\AnalyzeReportPhotoWithLeafLens;
 use App\Jobs\SendTelegramNotification;
 use App\Jobs\SendWebPushNotification;
 use App\Models\Block;
@@ -102,8 +103,10 @@ class ReportController extends Controller
         }
 
         $photoUrl = null;
+        $photoPath = null;
         if ($request->hasFile('photo')) {
-            $photoUrl = $this->storeSanitizedPhoto($request->file('photo'));
+            $photoPath = $this->storeSanitizedPhoto($request->file('photo'));
+            $photoUrl = Storage::disk('public')->url($photoPath);
         }
 
         $category = Category::find($validated['category_id']);
@@ -122,6 +125,9 @@ class ReportController extends Controller
             'latitude' => $validated['latitude'],
             'longitude' => $validated['longitude'],
             'photo_url' => $photoUrl,
+            'leaflens_status' => $photoPath
+                ? (config('services.leaflens.url') ? 'queued' : 'not_configured')
+                : null,
             'status' => 'OPEN',
             'reported_at' => $reportedAt,
             'checklist_answers' => $validated['checklist_answers'] ?? null,
@@ -129,6 +135,15 @@ class ReportController extends Controller
                 ? $reportedAt->copy()->addHours($category->sla_hours)
                 : null,
         ]);
+
+        if ($photoPath && config('services.leaflens.url')) {
+            try {
+                AnalyzeReportPhotoWithLeafLens::dispatch($report->id, $photoPath);
+            } catch (\Throwable $exception) {
+                $report->update(['leaflens_status' => 'failed']);
+                report($exception);
+            }
+        }
 
         $this->notifyAdminsAboutNewReport($report);
 
@@ -193,7 +208,7 @@ class ReportController extends Controller
         $path = 'reports/photos/'.Str::uuid().'.webp';
         Storage::disk('public')->put($path, $contents);
 
-        return Storage::url($path);
+        return $path;
     }
 
     public function show(Report $report)
