@@ -86,6 +86,7 @@ class ReportController extends Controller
             'description' => 'nullable|string',
             'latitude' => 'required|numeric|between:-90,90',
             'longitude' => 'required|numeric|between:-180,180',
+            'reported_at' => 'nullable|date|before_or_equal:now',
             'photo' => 'nullable|image|mimes:jpeg,png,jpg,webp|max:5120|dimensions:max_width=8000,max_height=8000',
             'checklist_answers' => 'nullable|array',
         ]);
@@ -106,6 +107,9 @@ class ReportController extends Controller
         }
 
         $category = Category::find($validated['category_id']);
+        $reportedAt = isset($validated['reported_at'])
+            ? Carbon::parse($validated['reported_at'])
+            : now();
 
         $report = Report::create([
             'user_id' => Auth::id(),
@@ -119,10 +123,10 @@ class ReportController extends Controller
             'longitude' => $validated['longitude'],
             'photo_url' => $photoUrl,
             'status' => 'OPEN',
-            'reported_at' => now(),
+            'reported_at' => $reportedAt,
             'checklist_answers' => $validated['checklist_answers'] ?? null,
             'sla_deadline' => $category?->sla_hours
-                ? now()->addHours($category->sla_hours)
+                ? $reportedAt->copy()->addHours($category->sla_hours)
                 : null,
         ]);
 

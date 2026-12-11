@@ -12,6 +12,8 @@ const props = defineProps({
 
 const gpsLoading = ref(false);
 const gpsError = ref("");
+const gpsAccuracy = ref(null);
+const photoPreview = ref("");
 const isOnline = ref(navigator.onLine);
 const pendingDrafts = ref(0);
 const syncMessage = ref("");
@@ -27,6 +29,7 @@ const form = useForm({
   description: "",
   latitude: "",
   longitude: "",
+  reported_at: new Date().toISOString(),
   photo: null,
   checklist_answers: {},
 });
@@ -43,6 +46,7 @@ const getLocation = () => {
     (pos) => {
       form.latitude = pos.coords.latitude.toFixed(8);
       form.longitude = pos.coords.longitude.toFixed(8);
+      gpsAccuracy.value = Math.round(pos.coords.accuracy);
       gpsLoading.value = false;
     },
     (err) => {
@@ -60,6 +64,7 @@ const startGpsWatch = () => {
     (pos) => {
       form.latitude = pos.coords.latitude.toFixed(8);
       form.longitude = pos.coords.longitude.toFixed(8);
+      gpsAccuracy.value = Math.round(pos.coords.accuracy);
     },
     () => {},
     { enableHighAccuracy: true },
@@ -83,8 +88,18 @@ const draftPayload = () => ({
   latitude: form.latitude,
   longitude: form.longitude,
   photo: form.photo,
-  checklist_answers: form.checklist_answers,
+  reported_at: form.reported_at,
+  checklist_answers: Object.fromEntries(
+    Object.entries(form.checklist_answers).filter(
+      ([, value]) => value !== "" && value !== null && value !== undefined,
+    ),
+  ),
 });
+
+const clearPhotoPreview = () => {
+  if (photoPreview.value) URL.revokeObjectURL(photoPreview.value);
+  photoPreview.value = "";
+};
 
 const syncDrafts = async () => {
   if (!navigator.onLine || syncing.value) return;
@@ -147,13 +162,16 @@ onMounted(async () => {
 
 onBeforeUnmount(() => {
   if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+  clearPhotoPreview();
   window.removeEventListener("online", handleOnline);
   window.removeEventListener("offline", handleOffline);
 });
 
 // Photo handler
 const onPhotoChange = (e) => {
+  clearPhotoPreview();
   form.photo = e.target.files[0] ?? null;
+  photoPreview.value = form.photo ? URL.createObjectURL(form.photo) : "";
 };
 
 // Submit
@@ -163,6 +181,9 @@ const saveOffline = async () => {
   syncMessage.value =
     "Laporan disimpan di perangkat dan akan dikirim saat online.";
   form.reset();
+  form.reported_at = new Date().toISOString();
+  selectedCategory.value = null;
+  clearPhotoPreview();
 };
 
 const submit = async () => {
@@ -197,6 +218,9 @@ const submit = async () => {
       await refreshDraftCount();
       syncMessage.value = "Koneksi terputus. Laporan disimpan di perangkat.";
       form.reset();
+      form.reported_at = new Date().toISOString();
+      selectedCategory.value = null;
+      clearPhotoPreview();
     } else if (error.response.status === 422) {
       form.setError(error.response.data.errors || {});
     } else {
@@ -212,7 +236,20 @@ const selectedCategory = ref(null);
 const updateCategory = () => {
   selectedCategory.value =
     props.categories?.find((c) => c.id == form.category_id) ?? null;
-  form.checklist_answers = {};
+  form.checklist_answers =
+    selectedCategory.value?.name === "Kunjungan Kebun Tebu"
+      ? {
+          "Varietas tebu": "",
+          "Fase pertumbuhan": "",
+          "Estimasi luas amatan (hektar)": "",
+          "Kondisi umum tanaman": "",
+          "Hama atau penyakit yang ditemukan": "",
+          "Gulma dan kondisi saluran air": "",
+          "Tindakan yang dilakukan": "",
+          "Kebutuhan bantuan": "",
+          "Rencana kunjungan berikutnya": "",
+        }
+      : {};
 };
 </script>
 
@@ -316,13 +353,22 @@ const updateCategory = () => {
 
           <div>
             <label class="label"
-              >Judul Kejadian <span class="text-rose-400">*</span></label
+              >{{
+                selectedCategory?.name === "Kunjungan Kebun Tebu"
+                  ? "Judul Kunjungan"
+                  : "Judul Kejadian"
+              }}
+              <span class="text-rose-400">*</span></label
             >
             <input
               type="text"
               v-model="form.title"
               class="input"
-              placeholder="Contoh: Hama wereng di blok B3"
+              :placeholder="
+                selectedCategory?.name === 'Kunjungan Kebun Tebu'
+                  ? 'Contoh: Kunjungan kebun Blok B3'
+                  : 'Contoh: Hama wereng di blok B3'
+              "
               required
             />
             <p v-if="form.errors.title" class="mt-1 text-xs text-rose-400">
@@ -339,6 +385,126 @@ const updateCategory = () => {
               placeholder="Tuliskan kronologi kejadian secara ringkas..."
             ></textarea>
           </div>
+
+          <div
+            v-if="selectedCategory?.name === 'Kunjungan Kebun Tebu'"
+            class="space-y-4 rounded-xl border border-emerald-500/20 bg-emerald-500/5 p-4"
+          >
+            <div>
+              <h3 class="text-sm font-bold text-emerald-300">
+                Catatan kondisi kebun
+              </h3>
+              <p class="mt-1 text-xs text-slate-400">
+                Isi yang diketahui saja. Waktu dan titik GPS dicatat bersama
+                laporan.
+              </p>
+            </div>
+
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <div>
+                <label class="label">Varietas tebu</label>
+                <input
+                  v-model="form.checklist_answers['Varietas tebu']"
+                  class="input"
+                  placeholder="Contoh: PS 862"
+                />
+              </div>
+              <div>
+                <label class="label">Fase pertumbuhan</label>
+                <select
+                  v-model="form.checklist_answers['Fase pertumbuhan']"
+                  class="input"
+                >
+                  <option value="">Pilih jika tahu</option>
+                  <option>Persiapan lahan</option>
+                  <option>Tanam / perkecambahan</option>
+                  <option>Vegetatif / anakan</option>
+                  <option>Pemanjangan batang</option>
+                  <option>Pemasakan</option>
+                  <option>Siap panen</option>
+                </select>
+              </div>
+              <div>
+                <label class="label">Estimasi luas amatan (hektar)</label>
+                <input
+                  v-model="
+                    form.checklist_answers['Estimasi luas amatan (hektar)']
+                  "
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  class="input"
+                  placeholder="Contoh: 2.5"
+                />
+              </div>
+              <div>
+                <label class="label">Kondisi umum tanaman</label>
+                <select
+                  v-model="form.checklist_answers['Kondisi umum tanaman']"
+                  class="input"
+                >
+                  <option value="">Pilih kondisi</option>
+                  <option>Baik</option>
+                  <option>Perlu perhatian</option>
+                  <option>Perlu tindakan segera</option>
+                </select>
+              </div>
+            </div>
+
+            <div>
+              <label class="label">Hama atau penyakit yang ditemukan</label>
+              <textarea
+                v-model="
+                  form.checklist_answers['Hama atau penyakit yang ditemukan']
+                "
+                class="input"
+                rows="2"
+                placeholder="Tulis gejala atau jenisnya, atau kosongkan jika tidak ada"
+              ></textarea>
+            </div>
+            <div>
+              <label class="label">Gulma dan kondisi saluran air</label>
+              <textarea
+                v-model="
+                  form.checklist_answers['Gulma dan kondisi saluran air']
+                "
+                class="input"
+                rows="2"
+                placeholder="Kondisi gulma, irigasi, atau drainase"
+              ></textarea>
+            </div>
+            <div>
+              <label class="label">Tindakan yang dilakukan</label>
+              <textarea
+                v-model="form.checklist_answers['Tindakan yang dilakukan']"
+                class="input"
+                rows="2"
+                placeholder="Contoh: membersihkan saluran atau mengambil sampel"
+              ></textarea>
+            </div>
+            <div>
+              <label class="label">Kebutuhan bantuan</label>
+              <textarea
+                v-model="form.checklist_answers['Kebutuhan bantuan']"
+                class="input"
+                rows="2"
+                placeholder="Pupuk, pengairan, alat, atau pendampingan"
+              ></textarea>
+            </div>
+            <div>
+              <label class="label">Rencana kunjungan berikutnya</label>
+              <input
+                v-model="form.checklist_answers['Rencana kunjungan berikutnya']"
+                type="date"
+                class="input"
+              />
+            </div>
+          </div>
+
+          <p class="text-xs text-slate-500">
+            Waktu kunjungan:
+            {{ new Date(form.reported_at).toLocaleString("id-ID") }}
+          </p>
 
           <!-- Block -->
           <div class="grid grid-cols-2 gap-3">
@@ -476,6 +642,10 @@ const updateCategory = () => {
             </svg>
             Koordinat terdeteksi: {{ form.latitude }}, {{ form.longitude }}
           </div>
+          <p v-if="gpsAccuracy !== null" class="text-xs text-slate-400">
+            Akurasi GPS sekitar {{ gpsAccuracy }} meter. Jika kurang akurat,
+            tunggu sebentar atau sesuaikan koordinat secara manual.
+          </p>
         </div>
 
         <!-- Foto Bukti -->
@@ -488,8 +658,19 @@ const updateCategory = () => {
           <input
             type="file"
             accept="image/jpeg,image/png,image/jpg,image/webp"
+            capture="environment"
             @change="onPhotoChange"
             class="block w-full text-sm text-slate-400 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border file:border-slate-700 file:text-xs file:font-semibold file:bg-slate-800 file:text-slate-200 hover:file:bg-slate-700 cursor-pointer"
+          />
+          <p class="text-xs text-slate-500">
+            Pada kunjungan, ambil foto kondisi umum kebun atau masalah yang
+            terlihat. Maksimum 5MB.
+          </p>
+          <img
+            v-if="photoPreview"
+            :src="photoPreview"
+            alt="Pratinjau foto kebun"
+            class="max-h-64 w-full rounded-xl border border-slate-700 object-cover"
           />
           <p class="text-xs text-slate-500">Maksimum 5MB · JPEG, PNG, WebP</p>
           <p v-if="form.errors.photo" class="text-xs text-rose-400">
