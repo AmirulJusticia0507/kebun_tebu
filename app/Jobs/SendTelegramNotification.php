@@ -3,14 +3,14 @@
 namespace App\Jobs;
 
 use App\Models\User;
-use App\Services\WhatsAppService;
+use App\Services\TelegramService;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 
-class SendWhatsAppNotification implements ShouldQueue
+class SendTelegramNotification implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
@@ -25,7 +25,7 @@ class SendWhatsAppNotification implements ShouldQueue
         public array $data = [],
     ) {}
 
-    public function handle(WhatsAppService $service): void
+    public function handle(TelegramService $service): void
     {
         if ($user = User::find($this->userId)) {
             $service->send($user, $this->type, $this->message, $this->data);

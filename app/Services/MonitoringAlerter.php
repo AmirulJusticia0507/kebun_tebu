@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Jobs\SendMonitoringWebhook;
+use App\Jobs\SendTelegramNotification;
 use App\Jobs\SendWebPushNotification;
 use App\Models\Notification;
 use App\Models\User;
@@ -61,6 +62,13 @@ class MonitoringAlerter
                 $type,
                 $title,
                 $message,
+                ['url' => route('admin.health')] + $context,
+            );
+
+            SendTelegramNotification::dispatch(
+                $admin->id,
+                $type,
+                "[{$severity}] {$title}\n{$message}",
                 ['url' => route('admin.health')] + $context,
             );
         }

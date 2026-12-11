@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendTelegramNotification;
 use App\Jobs\SendWebPushNotification;
-use App\Jobs\SendWhatsAppNotification;
 use App\Models\Notification;
 use App\Models\Report;
 use App\Models\User;
@@ -57,7 +57,7 @@ class ReportStatusController extends Controller
             'sent_at' => now(),
         ]);
 
-        SendWhatsAppNotification::dispatch(
+        SendTelegramNotification::dispatch(
             $report->user_id,
             'report.status_changed',
             "Status laporan {$report->title} berubah menjadi {$validated['status']}.",

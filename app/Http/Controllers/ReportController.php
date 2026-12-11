@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendTelegramNotification;
 use App\Jobs\SendWebPushNotification;
-use App\Jobs\SendWhatsAppNotification;
 use App\Models\Block;
 use App\Models\Category;
 use App\Models\Notification;
@@ -148,7 +148,7 @@ class ReportController extends Controller
                 'sent_at' => now(),
             ]);
 
-            SendWhatsAppNotification::dispatch(
+            SendTelegramNotification::dispatch(
                 $admin->id,
                 'report.created',
                 "Laporan baru: {$report->title}",

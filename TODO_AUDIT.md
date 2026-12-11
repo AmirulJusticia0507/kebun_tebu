@@ -11,7 +11,7 @@ Dasar audit: kode, route, konfigurasi, build produksi, dan test yang tersedia di
 | Phase 3: Core Controllers | Selesai | Controller auth, dashboard, map, report, status, notification, dan admin tersedia; validasi, otorisasi, sync idempotent, serta perlindungan lifecycle data sudah ditutup. |
 | Phase 4: QA Test Plan | Selesai | Bootstrap Pest, factory, serta test auth, authorization, validasi, sync offline, scheduler, dan E2E offline-first (106 tests); Pint, PHPStan, dan CI lulus. |
 | Phase 4b: PWA Offline-First | Implementasi selesai, menunggu QA perangkat | Form, IndexedDB (termasuk foto), retry saat online, idempotency, cache form, manifest, dan service worker sudah tersambung. |
-| Phase 5: Notifications | Implementasi selesai, menunggu konfigurasi/QA | Database notification, WhatsApp, Web Push, SLA/digest, queue retry, dan notification center sudah tersedia. |
+| Phase 5: Notifications | Implementasi selesai, menunggu konfigurasi/QA | Database notification, Telegram, Web Push, SLA/digest, queue retry, dan notification center sudah tersedia. |
 | Phase 6: Security, Observability & Launch Prep | Implementasi selesai, launch gate tersisa | Production sudah aktif di Vercel dan Neon dengan health check sehat. Migration rehearsal, backup restore, security review, load test, UAT, serta runtime scheduler/queue production masih perlu dituntaskan. |
 
 ## Detail per fase
@@ -104,8 +104,8 @@ Yang sudah ada:
 
 Validasi yang masih diperlukan:
 
-- [ ] Uji offline reload, cache form, GPS, foto, kehilangan koneksi saat submit, dan reconnect.
-- [ ] Verifikasi installability serta perilaku service worker di perangkat Android target.
+- [ ] Uji perangkat nyata: offline reload dan cache form, izin/akurasi GPS, foto, koneksi putus saat submit, serta reconnect dan sinkronisasi draft. Validasi kode/build sudah ada; belum ada bukti QA Android untuk skenario ini.
+- [ ] Verifikasi installability PWA (manifest, prompt instalasi, standalone) dan perilaku service worker/update di perangkat Android target.
 
 ### [x] Phase 5 — Notifications (menunggu konfigurasi provider dan QA perangkat)
 
@@ -117,17 +117,17 @@ Yang sudah ada:
 - Command SLA dan digest sudah dapat menghitung data dan menulis log.
 - Notification database dikirim untuk laporan baru, perubahan status, SLA, dan daily digest.
 - Notification center menyediakan daftar, buka detail, serta tandai satu/semua dibaca.
-- Integrasi WhatsApp Fonnte memiliki timeout, retry, logging, dan pencatatan delivery.
+- Integrasi Telegram Bot API memiliki timeout, retry, logging, dan pencatatan delivery ke chat/grup tujuan terkonfigurasi.
 - Web Push memiliki subscription per pengguna, VAPID, delivery, dan pembersihan subscription kedaluwarsa.
 - Pengiriman eksternal berjalan melalui queue dengan retry/backoff dan failed jobs.
 - Warning SLA dan daily digest dilindungi dari pengiriman berulang.
 
 Validasi yang masih diperlukan:
 
-- [ ] Isi kredensial Fonnte dan uji nomor WhatsApp nyata.
-- [ ] Jalankan `php artisan webpush:generate-keys`, isi VAPID keys, lalu uji browser/perangkat target.
-- [ ] Jalankan queue worker dan scheduler secara persisten di production.
-- [ ] Test command scheduler dan kegagalan provider.
+- [ ] Buat bot via `@BotFather`, isi `TELEGRAM_BOT_TOKEN` dan `TELEGRAM_CHAT_ID`, lalu uji pengiriman ke chat/grup nyata; integrasi kode tersedia, tetapi uji delivery belum tercatat.
+- [ ] Jalankan `php artisan webpush:generate-keys` pada lingkungan aman, simpan `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, dan `VAPID_SUBJECT` di production, lalu uji subscription dan delivery di browser/perangkat target. Jangan commit private key.
+- [ ] Production Vercel memakai `QUEUE_CONNECTION=sync` dan Vercel Cron harian; queue worker persisten tidak digunakan di runtime serverless. Verifikasi cron eksternal dan heartbeat scheduler setelah deployment, atau siapkan worker/scheduler persisten bila pindah ke server berproses persisten.
+- [ ] Jalankan command terjadwal dan uji kegagalan provider (timeout, retry, failed job, dan alert); command/logging sudah tersedia, namun hasil uji provider production belum tercatat.
 
 ### [~] Phase 6 — Security, Observability & Launch Prep
 
@@ -159,37 +159,40 @@ Yang sudah ada:
 
 TODO keamanan prioritas tinggi:
 
-- [x] Tutup self-registration role admin atau batasi registrasi hanya untuk field officer.
-- [x] Tambahkan rate limit untuk login, token API, sync, export, dan endpoint sensitif.
-- [x] Audit authorization detail/status/export laporan.
-- [x] Batasi export berdasarkan role.
-- [x] Harden upload dengan validasi, image re-encode, nama acak, dan EXIF stripping.
-- [x] Hapus pengecualian CSRF dan cookie placeholder.
-- [x] Tambahkan security headers serta panduan HTTPS/cookie/secrets production.
-- [x] Pertimbangkan malware scan jika profil risiko deployment membutuhkannya (keputusan dan pemicu aktivasi terdokumentasi di DEPLOYMENT.md).
-- [x] Konsistensikan seluruh penggunaan kolom `role` dengan Spatie roles dalam refactor terpisah (hook model, override `assignRole`/`syncRoles`, dan `roles:sync`).
+- [X] Tutup self-registration role admin atau batasi registrasi hanya untuk field officer.
+- [X] Tambahkan rate limit untuk login, token API, sync, export, dan endpoint sensitif.
+- [X] Audit authorization detail/status/export laporan.
+- [X] Batasi export berdasarkan role.
+- [X] Harden upload dengan validasi, image re-encode, nama acak, dan EXIF stripping.
+- [X] Hapus pengecualian CSRF dan cookie placeholder.
+- [X] Tambahkan security headers serta panduan HTTPS/cookie/secrets production.
+- [X] Pertimbangkan malware scan jika profil risiko deployment membutuhkannya (keputusan dan pemicu aktivasi terdokumentasi di DEPLOYMENT.md).
+- [X] Konsistensikan seluruh penggunaan kolom `role` dengan Spatie roles dalam refactor terpisah (hook model, override `assignRole`/`syncRoles`, dan `roles:sync`).
+
 
 TODO observability dan launch:
 
-- [x] Tambahkan request/user correlation ID pada logging dan response.
-- [x] Tambahkan exception/error monitoring dan alerting (`monitor:errors` + alert multi-kanal).
-- [x] Tambahkan queue monitoring serta pruning failed jobs/audit log.
-- [x] Tambahkan monitoring eksternal untuk scheduler, storage, database, disk, dan error alerting (`/healthz`, `monitor:health`, heartbeat scheduler).
-- [x] Buat CI untuk install, lint/static analysis, test, dan build.
-- [x] Dokumentasikan konfigurasi production, queue worker, scheduler, storage, dan backup.
-- [x] Tambahkan runbook deploy, rollback, restore backup, incident response, dan smoke test.
-- [x] Jalankan migration rehearsal dan uji restore backup lokal PostgreSQL: dump/restore, perbandingan row count, rollback, dan migrate ulang lulus pada 9 Oktober 2026.
+- [X] Tambahkan request/user correlation ID pada logging dan response.
+- [X] Tambahkan exception/error monitoring dan alerting (`monitor:errors` + alert multi-kanal).
+- [X] Tambahkan queue monitoring serta pruning failed jobs/audit log.
+- [X] Tambahkan monitoring eksternal untuk scheduler, storage, database, disk, dan error alerting (`/healthz`, `monitor:health`, heartbeat scheduler).
+- [X] Buat CI untuk install, lint/static analysis, test, dan build.
+- [X] Dokumentasikan konfigurasi production, queue worker, scheduler, storage, dan backup.
+- [X] Tambahkan runbook deploy, rollback, restore backup, incident response, dan smoke test.
+- [X] Jalankan migration rehearsal dan uji restore backup lokal PostgreSQL: dump/restore, perbandingan row count, rollback, dan migrate ulang lulus pada 9 Oktober 2026.
+
 - [~] Security review dan load smoke publik sudah dijalankan; UAT lapangan serta load test alur terautentikasi/upload/offline masih menunggu perangkat/data uji.
-- [x] Runner serverless ditetapkan: `QUEUE_CONNECTION=sync` dan Vercel Cron harian terenkripsi untuk SLA, auto-close, digest, pruning, dan health alert (batas Hobby: sekali sehari).
-- [x] Uptime monitor eksternal GitHub Actions memeriksa `/healthz` dan halaman publik setiap 15 menit.
-- [ ] Aktifkan backup production otomatis dan lakukan restore dari backup Neon/object storage, bukan hanya database lokal.
-- [ ] Verifikasi kanal alert nyata setelah SMTP, webhook, WhatsApp, dan VAPID production diisi.
+
+- [X] Runner serverless ditetapkan: `QUEUE_CONNECTION=sync` dan Vercel Cron harian terenkripsi untuk SLA, auto-close, digest, pruning, dan health alert (batas Hobby: sekali sehari).
+- [X] Uptime monitor eksternal GitHub Actions memeriksa `/healthz` dan halaman publik setiap 15 menit.
+- [ ] Aktifkan dan verifikasi backup otomatis database Neon serta object storage, lalu lakukan restore rehearsal dari backup production. Yang tercatat lulus saat ini hanya restore PostgreSQL lokal.
+- [ ] Setelah SMTP, `MONITORING_WEBHOOK_URL`, Telegram, dan VAPID production dikonfigurasi, kirim alert uji dan verifikasi delivery di setiap kanal. Implementasi multi-kanal tersedia; pengiriman production belum terverifikasi.
 
 ## Urutan pengerjaan berikutnya
 
 1. Jalankan QA browser/perangkat nyata untuk navbar mobile, editor polygon, GPS, foto, dan alur offline/reconnect.
 2. Tambahkan automated test untuk persistensi/validasi polygon dan interaksi peta.
-3. Aktifkan VAPID Web Push dan kredensial WhatsApp, lalu uji delivery pada perangkat target.
+3. Aktifkan VAPID Web Push dan Telegram Bot API, lalu uji delivery pada chat/perangkat target.
 4. Tingkatkan paket/runner bila SLA harus diperiksa lebih sering daripada batas cron harian Vercel Hobby.
 5. Aktifkan backup production, uji restore Neon/object storage, lanjutkan authenticated load test, dan selesaikan UAT sebelum launch resmi.
 
@@ -207,4 +210,3 @@ TODO observability dan launch:
 - Quality gate GitHub Actions 9 Oktober 2026 hijau: 109 tests/399 assertions lulus, PHPStan/Pint/ESLint/Prettier/build lulus, Composer audit bersih, dan audit dependency production npm menemukan 0 vulnerability.
 - Runtime PHP production tidak lagi mengekspos header versi; HTTPS, HSTS, dan security headers terverifikasi langsung setelah deploy.
 - Rehearsal PostgreSQL lokal lulus; 200 request dengan concurrency 100 ke `/` dan `/login` masing-masing menghasilkan 0 kegagalan (p95 2.853 ms dan 623 ms).
-

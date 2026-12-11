@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Jobs\SendTelegramNotification;
 use App\Jobs\SendWebPushNotification;
-use App\Jobs\SendWhatsAppNotification;
 use App\Models\Notification;
 use App\Models\Report;
 use App\Models\User;
@@ -52,7 +52,7 @@ class CheckSlaEscalation extends Command
                     'sent_at' => now(),
                 ]);
 
-                SendWhatsAppNotification::dispatch(
+                SendTelegramNotification::dispatch(
                     $admin->id,
                     'report.sla_warning',
                     "Peringatan SLA: {$report->title} mendekati atau melewati batas waktu.",

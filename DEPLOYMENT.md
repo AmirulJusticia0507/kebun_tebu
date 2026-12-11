@@ -19,7 +19,7 @@ SESSION_SECURE_COOKIE=true
 QUEUE_CONNECTION=database
 ```
 
-Isi database, mail, `FONNTE_TOKEN`, dan VAPID keys. Buat VAPID keys sekali:
+Isi database, mail, token bot Telegram, chat ID, dan VAPID keys. Buat VAPID keys sekali:
 
 ```bash
 php artisan webpush:generate-keys
@@ -142,12 +142,13 @@ Jika tidak diisi, upload tetap berjalan tetapi file hanya hidup sementara di
 
 ### Fitur opsional
 
-**WhatsApp (Fonnte):**
+**Telegram bot:**
 
 | Variabel | Nilai |
 |---|---|
-| `FONNTE_TOKEN` | token API Fonnte |
-| `FONNTE_URL` | default `https://api.fonnte.com/send` |
+| `TELEGRAM_BOT_TOKEN` | token bot dari `@BotFather`; simpan sebagai secret |
+| `TELEGRAM_CHAT_ID` | chat pribadi atau grup tujuan; bot harus sudah di-start/ditambahkan ke grup |
+| `TELEGRAM_API_URL` | default `https://api.telegram.org` |
 
 **Web Push:**
 
@@ -155,6 +156,19 @@ Jika tidak diisi, upload tetap berjalan tetapi file hanya hidup sementara di
 |---|---|
 | `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` | hasil `php artisan webpush:generate-keys` |
 | `VAPID_SUBJECT` | `mailto:admin@domain` |
+
+Notifikasi Telegram dikirim ke satu chat/grup tujuan yang dikonfigurasi dan tidak memerlukan nomor telepon pengguna. Buat bot dengan `@BotFather`, mulai percakapan dengannya atau tambahkan ke grup, lalu isi token dan chat ID di `.env`. Jangan commit token.
+
+### Menjalankan dengan Docker Compose
+
+Salin `.env.example` menjadi `.env`, isi minimal `APP_KEY`, kredensial database, `TELEGRAM_BOT_TOKEN`, dan `TELEGRAM_CHAT_ID`, lalu jalankan:
+
+```bash
+docker compose up -d --build
+docker compose exec app php artisan migrate --force
+```
+
+Compose menjalankan web app, PostgreSQL, queue worker, dan scheduler. Untuk penggunaan jangka panjang, atur backup volume PostgreSQL dan upload storage di luar container.
 
 **Monitoring & alerting** (semua opsional; default ada di `config/monitoring.php`):
 

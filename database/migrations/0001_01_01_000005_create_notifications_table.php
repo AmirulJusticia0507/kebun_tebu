@@ -14,7 +14,7 @@ return new class extends Migration
             $table->morphs('notifiable');
             $table->json('data');
             $table->timestamp('read_at')->nullable();
-            $table->enum('channel', ['database', 'whatsapp', 'email', 'push'])->default('database');
+            $table->string('channel', 32)->default('database');
             $table->timestamp('sent_at')->nullable();
             $table->timestamps();
             $table->softDeletes();
