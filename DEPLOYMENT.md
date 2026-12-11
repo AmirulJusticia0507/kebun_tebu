@@ -170,6 +170,8 @@ docker compose exec app php artisan migrate --force
 
 Compose menjalankan web app, PostgreSQL, queue worker, dan scheduler. Untuk penggunaan jangka panjang, atur backup volume PostgreSQL dan upload storage di luar container.
 
+`APP_URL` di container Compose otomatis mengikuti port host (`APP_PORT`, default `8080`) agar asset frontend dimuat dari origin yang benar. Jika memakai domain publik, isi `APP_PUBLIC_URL` dengan URL lengkap, misalnya `https://kebun.example.id`.
+
 **Monitoring & alerting** (semua opsional; default ada di `config/monitoring.php`):
 
 | Variabel | Default | Keterangan |

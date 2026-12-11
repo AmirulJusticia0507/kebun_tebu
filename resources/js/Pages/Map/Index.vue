@@ -159,7 +159,7 @@ const defaultIcon = L.icon({
 });
 
 const caneAreaIcon = L.icon({
-  iconUrl: "/icons/sugarcane-location-pin.png",
+  iconUrl: "/map-icons/sugarcane-location-pin.png",
   iconSize: [32, 32],
   iconAnchor: [16, 32],
   popupAnchor: [0, -32],
