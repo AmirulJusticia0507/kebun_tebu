@@ -6,6 +6,8 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
+      QUEUE_CONNECTION: database
+      MONITORING_HEARTBEAT_FILE: /var/run/kebuntebu/scheduler-heartbeat.json
       APP_URL: ${APP_PUBLIC_URL:-http://localhost:${APP_PORT:-8080}}
       DB_CONNECTION: pgsql
       DB_HOST: db
@@ -14,6 +16,9 @@ services:
       DB_USERNAME: ${DB_USERNAME:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       LEAFLENS_API_URL: ${LEAFLENS_API_URL:-}
+    volumes:
+      - app_storage:/var/www/html/storage/app
+      - scheduler_heartbeat:/var/run/kebuntebu
     ports:
       - "${APP_PORT:-8080}:80"
     depends_on:
@@ -27,6 +32,7 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
+      QUEUE_CONNECTION: database
       APP_URL: ${APP_PUBLIC_URL:-http://localhost:${APP_PORT:-8080}}
       DB_CONNECTION: pgsql
       DB_HOST: db
@@ -35,6 +41,8 @@ services:
       DB_USERNAME: ${DB_USERNAME:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
       LEAFLENS_API_URL: ${LEAFLENS_API_URL:-}
+    volumes:
+      - app_storage:/var/www/html/storage/app
     command: ["php", "artisan", "queue:work", "--sleep=3", "--tries=3", "--timeout=90"]
     depends_on:
       db:
@@ -47,6 +55,8 @@ services:
     restart: unless-stopped
     env_file: .env
     environment:
+      QUEUE_CONNECTION: database
+      MONITORING_HEARTBEAT_FILE: /var/run/kebuntebu/scheduler-heartbeat.json
       APP_URL: ${APP_PUBLIC_URL:-http://localhost:${APP_PORT:-8080}}
       DB_CONNECTION: pgsql
       DB_HOST: db
@@ -54,6 +64,8 @@ services:
       DB_DATABASE: ${DB_DATABASE:-kebun_tebu}
       DB_USERNAME: ${DB_USERNAME:-postgres}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+    volumes:
+      - scheduler_heartbeat:/var/run/kebuntebu
     command: ["sh", "-c", "while true; do php artisan schedule:run --no-interaction; sleep 60; done"]
     depends_on:
       db:
@@ -76,3 +88,5 @@ services:
 
 volumes:
   postgres_data:
+  app_storage:
+  scheduler_heartbeat:
