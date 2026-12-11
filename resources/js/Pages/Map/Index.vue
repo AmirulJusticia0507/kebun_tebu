@@ -90,6 +90,53 @@ const sugarcaneAreas = [
     sourceUrl:
       "https://jatim.brmp.pertanian.go.id/berita/perkuat-swasembada-gula-nasional-brmp-jawa-timur-ikut-tanam-tebu-serentak-di-33-titik-indonesia",
   },
+  {
+    name: "Sidomulyo, Binjai, Langkat",
+    latitude: 3.68118,
+    longitude: 98.49613,
+    sourceUrl:
+      "https://www.youtube.com/watch?v=Dh5QABDqT2U",
+  },
+  {
+    name: "Ketiau, Lubuk Keliat, Ogan Ilir",
+    latitude: -3.4272,
+    longitude: 104.6494,
+    sourceUrl:
+      "https://repository.radenfatah.ac.id/14970/4/BAB%20III.pdf",
+  },
+  {
+    name: "Gunung Batin Baru, Terusan Nunyai, Lampung Tengah",
+    latitude: -4.7603024,
+    longitude: 105.2043124,
+    sourceUrl: "https://www.gunungmadu.co.id/contact/",
+  },
+  {
+    name: "Gandaria, Tolangohula, Gorontalo",
+    latitude: 0.699937,
+    longitude: 122.446724,
+    sourceUrl: "https://ebenih.id/",
+  },
+  {
+    name: "Massamaturu, Polombangkeng Utara, Takalar",
+    latitude: -5.36467,
+    longitude: 119.50444,
+    sourceUrl:
+      "https://www.retorika.co.id/daerah/dandim-1426-takalar-hadiri-selamatan-tebu-manten-ajak-perkuat-sinergi-sukseskan-musim-giling-2026/11953/",
+  },
+  {
+    name: "Doropeti, Pekat, Dompu",
+    latitude: -8.34881,
+    longitude: 117.83256,
+    sourceUrl:
+      "https://berita11.com/regional/2026/06/17/17580/pt-sms-buka-musim-giling-dan-panen-tebu-2026-dorong-kemitraan-dengan-petani-dompu/",
+  },
+  {
+    name: "Melolo, Umalulu, Sumba Timur",
+    latitude: -9.88462,
+    longitude: 120.66361,
+    sourceUrl:
+      "https://distankp.nttprov.go.id/lahan-berbatu-di-ntt-disulap-menjadi-perkebunan-tebu-produktif/",
+  },
 ];
 const sugarcaneAreaRadiusMeters = 2000;
 
