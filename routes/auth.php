@@ -6,8 +6,11 @@ use App\Http\Controllers\Auth\KeycloakAuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    Route::get('login', [KeycloakAuthController::class, 'redirect'])
+    Route::get('login', [KeycloakAuthController::class, 'showLogin'])
         ->name('login');
+
+    Route::get('auth/keycloak/redirect', [KeycloakAuthController::class, 'redirect'])
+        ->name('keycloak.redirect');
 
     Route::get('register', fn () => redirect()->route('login'))->name('register');
     Route::get('forgot-password', fn () => redirect()->route('login'))->name('password.request');

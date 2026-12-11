@@ -17,9 +17,7 @@ class AccountSecurityController extends Controller
 
         return Inertia::render('Account/Security', [
             'user' => $user,
-            'passkeys' => $user->passkeys()
-                ->latest()
-                ->get(['id', 'name', 'last_used_at', 'created_at']),
+            'keycloakAccountUrl' => rtrim((string) config('services.keycloak.issuer_url'), '/').'/account/',
         ]);
     }
 }

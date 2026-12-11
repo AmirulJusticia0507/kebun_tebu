@@ -10,12 +10,23 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
+use Inertia\Response;
 use Jumbojett\OpenIDConnectClient;
 use Throwable;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class KeycloakAuthController extends Controller
 {
+    public function showLogin(): Response
+    {
+        return Inertia::render('Auth/Login', [
+            'keycloakConfigured' => filled(config('services.keycloak.issuer_url'))
+                && filled(config('services.keycloak.backchannel_url'))
+                && filled(config('services.keycloak.client_id')),
+        ]);
+    }
+
     public function redirect(Request $request): RedirectResponse
     {
         if (Auth::check()) {

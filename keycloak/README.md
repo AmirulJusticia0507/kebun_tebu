@@ -1,10 +1,11 @@
 # Keycloak for Kebun Tebu
 
 Keycloak is the login provider for the web application. The realm requires verified
-email addresses, offers self-registration and password reset, and assigns **Configure
-OTP** as a default required action. Users enroll an authenticator app such as Aegis or
-Google Authenticator. The application asks Keycloak to reauthenticate on every new
-login and before passkey management.
+email addresses, offers self-registration and password reset, and requires one MFA
+factor at login. Users can choose an authenticator-app OTP or a Keycloak WebAuthn
+passkey; users with no configured factor are required to set up OTP. OTP remains a
+recovery option if the user removes a passkey. The app requests fresh authentication
+on every new login and before managing security settings.
 
 ## Start with Docker Compose
 
@@ -22,11 +23,16 @@ Keycloak is published on `http://localhost:8180`; its administration console is 
 `kebun-tebu`.
 
 For local development, visit the app at the port used in `APP_PORT`. Use Keycloak's
-registration link to create a user, then verify the email and configure OTP when
-prompted. Existing Kebun Tebu users are linked to Keycloak by their **verified email**
-on first login; their current application role is retained. New registrations receive
-the `field_officer` role. Users created by an administrator in Kebun Tebu should
-register in Keycloak with that same verified email.
+registration link to create a user and verify the email. On first login, configure an
+OTP authenticator. Then open **Keamanan Akun** and follow the Keycloak account link to
+register this device's fingerprint/platform passkey. At login, Keycloak accepts either
+configured OTP or WebAuthn as the second factor. Passkeys previously registered in
+Laravel must be registered again with Keycloak.
+
+Existing Kebun Tebu users are linked to Keycloak by their **verified email** on first
+login; their current application role is retained. New registrations receive the
+`field_officer` role. Users created by an administrator in Kebun Tebu should register
+in Keycloak with that same verified email.
 
 ## Email and password recovery
 
@@ -44,6 +50,10 @@ container. Keep `KEYCLOAK_BIND` private behind the HTTPS reverse proxy. In the
 Keycloak client settings, replace the local redirect and post-logout URLs with the
 exact HTTPS Kebun Tebu URLs. Configure SMTP before allowing user registration, and
 keep the Keycloak PostgreSQL volume (`keycloak_postgres_data`) in production backups.
+
+In the Keycloak realm's **WebAuthn Policy**, set the relying-party ID to the hostname
+of the public Keycloak URL (the imported local default is `localhost`). The site must
+use HTTPS in production for browser fingerprint/passkey APIs to work.
 
 The existing Laravel passkey credentials cannot be transferred to Keycloak because
 WebAuthn credentials are bound to their relying-party domain. Standalone Laravel
