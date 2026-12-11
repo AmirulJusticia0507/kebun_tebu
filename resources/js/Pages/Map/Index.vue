@@ -157,6 +157,13 @@ const defaultIcon = L.icon({
   popupAnchor: [0, -32],
 });
 
+const caneAreaIcon = L.icon({
+  iconUrl: "/icons/sugarcane-location-pin.png",
+  iconSize: [32, 32],
+  iconAnchor: [16, 32],
+  popupAnchor: [0, -32],
+});
+
 const getCategoryColor = (categoryId) => {
   const cat = props.categories.find((c) => c.id === categoryId);
   return cat?.color_code || "#16a34a";
@@ -182,6 +189,9 @@ const initMap = () => {
   });
 
   L.control.zoom({ position: "topright" }).addTo(map.value);
+  map.value.attributionControl.addAttribution(
+    '<a href="https://www.flaticon.com/free-icon/location-pin_8239069" target="_blank" rel="noopener noreferrer">Location pin icon</a> by SeyfDesigner / Flaticon',
+  );
 
   markers.value = L.markerClusterGroup({
     spiderfyOnMaxZoom: true,
@@ -220,6 +230,7 @@ const initMap = () => {
         </div>
       `),
       L.marker([area.latitude, area.longitude], {
+        icon: caneAreaIcon,
         title: `Area indikatif tebu — ${area.name}`,
         alt: `Area indikatif tebu — ${area.name}`,
       }).bindTooltip(area.name, { direction: "top" }),
