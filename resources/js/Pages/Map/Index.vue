@@ -53,6 +53,17 @@ const baseLayers = {
   }),
 };
 
+// Lokasi kebun Depok, Parangtritis, Kretek diberitakan sebagai area tanam tebu.
+// Titik ini memakai koordinat kawasan Kretek–Depok, bukan hasil survei persil;
+// lingkaran hanya visualisasi indikatif, bukan batas kepemilikan/lahan.
+const sugarcaneArea = {
+  name: "Area indikatif tebu — Depok, Parangtritis",
+  latitude: -8.00707,
+  longitude: 110.29749,
+  radiusMeters: 1500,
+  sourceUrl: "https://dprd.bantulkab.go.id/index.php/news/dukung-swasembada-gula-ketua-dprd-bantul-apresiasi-pengembangan-areal-tebu-madubaru",
+};
+
 const categoryIcons = {};
 props.categories.forEach((cat) => {
   if (cat.icon_marker) {
@@ -90,8 +101,8 @@ const initMap = () => {
   if (map.value) return;
 
   map.value = L.map(mapContainer.value, {
-    center: [-7.7956, 110.3695],
-    zoom: 13,
+    center: [-7.9, 110.33],
+    zoom: 10,
     layers: [baseLayers.osm],
     zoomControl: false,
   });
@@ -118,7 +129,32 @@ const initMap = () => {
   });
 
   map.value.addLayer(markers.value);
-  L.control.layers(baseLayers, null, { position: "topright" }).addTo(map.value);
+  const caneAreaLayer = L.featureGroup([
+    L.circle([sugarcaneArea.latitude, sugarcaneArea.longitude], {
+      radius: sugarcaneArea.radiusMeters,
+      color: "#a3e635",
+      weight: 2,
+      fillColor: "#84cc16",
+      fillOpacity: 0.18,
+    }).bindPopup(`
+      <div class="p-2 max-w-[260px]">
+        <strong>Area indikatif tebu</strong><br>
+        <span>Depok, Parangtritis, Kretek, Bantul</span><br>
+        <span class="text-xs">Lingkaran 1,5 km hanya penanda kawasan, bukan batas kebun terukur.</span><br>
+        <a href="${sugarcaneArea.sourceUrl}" target="_blank" rel="noopener noreferrer">Sumber lokasi tanam</a>
+      </div>
+    `),
+    L.marker([sugarcaneArea.latitude, sugarcaneArea.longitude], {
+      title: sugarcaneArea.name,
+      alt: sugarcaneArea.name,
+    }).bindTooltip(sugarcaneArea.name, { direction: "top" }),
+  ]).addTo(map.value);
+
+  L.control.layers(
+    baseLayers,
+    { "Tebu (indikatif) — Depok, Bantul": caneAreaLayer },
+    { position: "topright", collapsed: true },
+  ).addTo(map.value);
 
   loadMarkers();
   loadBlockLayers();
