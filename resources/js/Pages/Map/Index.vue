@@ -17,6 +17,7 @@ const mapContainer = ref(null);
 const map = ref(null);
 const markers = ref(null);
 const selectedReport = ref(null);
+const selectedSugarcaneArea = ref(null);
 const isFilterSidebarOpen = ref(true);
 const isDetailSidebarOpen = ref(false);
 let hasFittedBlockBounds = false;
@@ -214,27 +215,27 @@ const initMap = () => {
 
   map.value.addLayer(markers.value);
   const caneAreaLayer = L.featureGroup(
-    sugarcaneAreas.flatMap((area) => [
-      L.circle([area.latitude, area.longitude], {
+    sugarcaneAreas.flatMap((area) => {
+      const showAreaDetails = () => {
+        selectedSugarcaneArea.value = area;
+      };
+      const circle = L.circle([area.latitude, area.longitude], {
         radius: sugarcaneAreaRadiusMeters,
         color: "#a3e635",
         weight: 2,
         fillColor: "#84cc16",
         fillOpacity: 0.18,
-      }).bindPopup(`
-        <div class="p-2 max-w-[260px]">
-          <strong>Area indikatif tebu</strong><br>
-          <span>${area.name}</span><br>
-          <span class="text-xs">Lingkaran 2 km hanya penanda kawasan, bukan batas kebun terukur.</span><br>
-          <a href="${area.sourceUrl}" target="_blank" rel="noopener noreferrer">Sumber lokasi tanam</a>
-        </div>
-      `),
-      L.marker([area.latitude, area.longitude], {
+      }).on("click", showAreaDetails);
+      const marker = L.marker([area.latitude, area.longitude], {
         icon: caneAreaIcon,
         title: `Area indikatif tebu — ${area.name}`,
         alt: `Area indikatif tebu — ${area.name}`,
-      }).bindTooltip(area.name, { direction: "top" }),
-    ]),
+      })
+        .bindTooltip(area.name, { direction: "top" })
+        .on("click", showAreaDetails);
+
+      return [circle, marker];
+    }),
   ).addTo(map.value);
 
   L.control
@@ -879,6 +880,91 @@ watch(
           </div>
         </div>
       </aside>
+
+      <div
+        v-if="selectedSugarcaneArea"
+        class="fixed inset-0 z-[1000] flex items-center justify-center bg-slate-950/70 p-4 backdrop-blur-sm"
+        role="presentation"
+        @click.self="selectedSugarcaneArea = null"
+        @keydown.esc="selectedSugarcaneArea = null"
+      >
+        <section
+          class="glass-panel w-full max-w-lg rounded-2xl border border-emerald-500/30 p-6 shadow-2xl"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="sugarcane-area-title"
+        >
+          <div class="mb-5 flex items-start justify-between gap-4">
+            <div>
+              <p
+                class="mb-1 text-xs font-bold uppercase tracking-wider text-emerald-400"
+              >
+                Area indikatif tebu
+              </p>
+              <h2
+                id="sugarcane-area-title"
+                class="text-xl font-bold text-slate-100"
+              >
+                {{ selectedSugarcaneArea.name }}
+              </h2>
+            </div>
+            <button
+              type="button"
+              class="rounded-lg p-2 text-slate-400 transition hover:bg-slate-800 hover:text-white"
+              aria-label="Tutup detail area"
+              @click="selectedSugarcaneArea = null"
+            >
+              <svg
+                class="h-5 w-5"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  stroke-width="2"
+                  d="M6 18L18 6M6 6l12 12"
+                />
+              </svg>
+            </button>
+          </div>
+
+          <div class="space-y-3 text-sm text-slate-300">
+            <p>
+              Titik pusat kawasan:
+              <span class="font-mono text-slate-100">
+                {{ selectedSugarcaneArea.latitude }},
+                {{ selectedSugarcaneArea.longitude }}
+              </span>
+            </p>
+            <p
+              class="rounded-xl border border-lime-500/20 bg-lime-500/5 p-3 text-xs leading-relaxed text-lime-100"
+            >
+              Lingkaran 2 km hanya penanda kawasan indikatif, bukan batas kebun
+              atau hasil pengukuran lahan.
+            </p>
+          </div>
+
+          <div class="mt-6 flex flex-wrap justify-end gap-3">
+            <a
+              :href="selectedSugarcaneArea.sourceUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="rounded-xl border border-slate-700 px-4 py-2 text-sm font-semibold text-slate-200 transition hover:border-emerald-500/50 hover:bg-slate-800"
+            >
+              Buka sumber lokasi
+            </a>
+            <button
+              type="button"
+              class="btn-primary px-5 py-2 text-sm"
+              @click="selectedSugarcaneArea = null"
+            >
+              Tutup
+            </button>
+          </div>
+        </section>
+      </div>
     </div>
   </AppLayout>
 </template>
