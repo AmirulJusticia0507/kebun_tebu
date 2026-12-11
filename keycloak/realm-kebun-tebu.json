@@ -20,7 +20,7 @@
   "webAuthnPolicySignatureAlgorithms": ["ES256", "RS256"],
   "webAuthnPolicyAttestationConveyancePreference": "not specified",
   "webAuthnPolicyAuthenticatorAttachment": "platform",
-  "webAuthnPolicyResidentKey": "not specified",
+  "webAuthnPolicyRequireResidentKey": "not specified",
   "webAuthnPolicyUserVerificationRequirement": "required",
   "webAuthnPolicyCreateTimeout": 0,
   "webAuthnPolicyAvoidSameAuthenticatorRegister": true,
