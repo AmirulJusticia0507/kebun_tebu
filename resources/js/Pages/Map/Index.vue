@@ -53,16 +53,45 @@ const baseLayers = {
   }),
 };
 
-// Lokasi kebun Depok, Parangtritis, Kretek diberitakan sebagai area tanam tebu.
-// Titik ini memakai koordinat kawasan Kretek–Depok, bukan hasil survei persil;
-// lingkaran hanya visualisasi indikatif, bukan batas kepemilikan/lahan.
-const sugarcaneArea = {
-  name: "Area indikatif tebu — Depok, Parangtritis",
-  latitude: -8.00707,
-  longitude: 110.29749,
-  radiusMeters: 1500,
-  sourceUrl: "https://dprd.bantulkab.go.id/index.php/news/dukung-swasembada-gula-ketua-dprd-bantul-apresiasi-pengembangan-areal-tebu-madubaru",
-};
+// Titik adalah pusat kawasan/desa yang disebut sumber publik, bukan koordinat persil.
+// Radius lingkaran hanya visualisasi indikatif dan bukan batas kebun terukur.
+const sugarcaneAreas = [
+  {
+    name: "Depok, Parangtritis, Bantul",
+    latitude: -8.00707,
+    longitude: 110.29749,
+    sourceUrl:
+      "https://dprd.bantulkab.go.id/index.php/news/dukung-swasembada-gula-ketua-dprd-bantul-apresiasi-pengembangan-areal-tebu-madubaru",
+  },
+  {
+    name: "Pasirbungur, Purwadadi, Subang",
+    latitude: -6.43667,
+    longitude: 107.68778,
+    sourceUrl:
+      "https://ditjenbun.pertanian.go.id/akselerasi-swasembada-pangan-kementan-gelar-tanam-serentak-komoditas-perkebunan-di-12-provinsi/",
+  },
+  {
+    name: "Bandungsari, Ngaringan, Grobogan",
+    latitude: -7.05595,
+    longitude: 111.15858,
+    sourceUrl: "https://ditjenbun.pertanian.go.id/2025/",
+  },
+  {
+    name: "Ceweng, Diwek, Jombang",
+    latitude: -7.58394,
+    longitude: 112.23935,
+    sourceUrl:
+      "https://balaisurabaya.ditjenbun.pertanian.go.id/tanam-perdana-tebu-bongkar-ratoon-kementan-dorong-peningkatan-produksi-gula-nasional/",
+  },
+  {
+    name: "Ringinkembar, Sumbermanjing Wetan, Malang",
+    latitude: -8.30306,
+    longitude: 112.72694,
+    sourceUrl:
+      "https://jatim.brmp.pertanian.go.id/berita/perkuat-swasembada-gula-nasional-brmp-jawa-timur-ikut-tanam-tebu-serentak-di-33-titik-indonesia",
+  },
+];
+const sugarcaneAreaRadiusMeters = 2000;
 
 const categoryIcons = {};
 props.categories.forEach((cat) => {
@@ -129,35 +158,39 @@ const initMap = () => {
   });
 
   map.value.addLayer(markers.value);
-  const caneAreaLayer = L.featureGroup([
-    L.circle([sugarcaneArea.latitude, sugarcaneArea.longitude], {
-      radius: sugarcaneArea.radiusMeters,
-      color: "#a3e635",
-      weight: 2,
-      fillColor: "#84cc16",
-      fillOpacity: 0.18,
-    }).bindPopup(`
-      <div class="p-2 max-w-[260px]">
-        <strong>Area indikatif tebu</strong><br>
-        <span>Depok, Parangtritis, Kretek, Bantul</span><br>
-        <span class="text-xs">Lingkaran 1,5 km hanya penanda kawasan, bukan batas kebun terukur.</span><br>
-        <a href="${sugarcaneArea.sourceUrl}" target="_blank" rel="noopener noreferrer">Sumber lokasi tanam</a>
-      </div>
-    `),
-    L.marker([sugarcaneArea.latitude, sugarcaneArea.longitude], {
-      title: sugarcaneArea.name,
-      alt: sugarcaneArea.name,
-    }).bindTooltip(sugarcaneArea.name, { direction: "top" }),
-  ]).addTo(map.value);
+  const caneAreaLayer = L.featureGroup(
+    sugarcaneAreas.flatMap((area) => [
+      L.circle([area.latitude, area.longitude], {
+        radius: sugarcaneAreaRadiusMeters,
+        color: "#a3e635",
+        weight: 2,
+        fillColor: "#84cc16",
+        fillOpacity: 0.18,
+      }).bindPopup(`
+        <div class="p-2 max-w-[260px]">
+          <strong>Area indikatif tebu</strong><br>
+          <span>${area.name}</span><br>
+          <span class="text-xs">Lingkaran 2 km hanya penanda kawasan, bukan batas kebun terukur.</span><br>
+          <a href="${area.sourceUrl}" target="_blank" rel="noopener noreferrer">Sumber lokasi tanam</a>
+        </div>
+      `),
+      L.marker([area.latitude, area.longitude], {
+        title: `Area indikatif tebu — ${area.name}`,
+        alt: `Area indikatif tebu — ${area.name}`,
+      }).bindTooltip(area.name, { direction: "top" }),
+    ]),
+  ).addTo(map.value);
 
   L.control.layers(
     baseLayers,
-    { "Tebu (indikatif) — Depok, Bantul": caneAreaLayer },
+    { "Tebu indikatif — contoh lokasi di Jawa": caneAreaLayer },
     { position: "topright", collapsed: true },
   ).addTo(map.value);
 
   loadMarkers();
   loadBlockLayers();
+  map.value.fitBounds(caneAreaLayer.getBounds().pad(0.12));
+  hasFittedBlockBounds = true;
 };
 
 const loadMarkers = () => {
