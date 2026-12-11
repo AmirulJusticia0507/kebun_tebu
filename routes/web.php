@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AccountSecurityController;
 use App\Http\Controllers\Admin\BlockController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\UserController;
@@ -43,6 +44,10 @@ Route::get('/internal/cron/daily', VercelCronController::class)
 
 // ─── Authenticated routes ─────────────────────────────────────────────────────
 Route::middleware(['auth'])->group(function () {
+
+    Route::get('/account/security', [AccountSecurityController::class, 'index'])
+        ->middleware('password.confirm')
+        ->name('account.security');
 
     // Peta monitoring (semua user)
     Route::get('/map', [MapController::class, 'index'])->name('map');

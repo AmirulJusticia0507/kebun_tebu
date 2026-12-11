@@ -1,11 +1,23 @@
 <script setup>
-import { useForm, Link } from "@inertiajs/vue3";
+import { useForm, Link, router } from "@inertiajs/vue3";
 import AppLayout from "@/Layouts/AppLayout.vue";
+import { usePasskeyVerify } from "@laravel/passkeys/vue";
 
 const form = useForm({
   email: "",
   password: "",
   remember: false,
+});
+
+const {
+  verify: loginWithPasskey,
+  isLoading: passkeyLoading,
+  error: passkeyError,
+  isSupported: passkeySupported,
+} = usePasskeyVerify({
+  onSuccess: (response) => {
+    if (response.redirect) router.visit(response.redirect);
+  },
 });
 
 const submit = () => {
@@ -38,7 +50,7 @@ const submit = () => {
                 type="email"
                 v-model="form.email"
                 class="input"
-                autocomplete="email"
+                autocomplete="email webauthn"
                 required
                 autofocus
               />
@@ -113,6 +125,35 @@ const submit = () => {
               <span v-else>Masuk</span>
             </button>
           </form>
+
+          <div class="my-6 flex items-center gap-3 text-xs text-gray-400">
+            <span class="h-px flex-1 bg-gray-200"></span>
+            <span>atau</span>
+            <span class="h-px flex-1 bg-gray-200"></span>
+          </div>
+
+          <button
+            type="button"
+            @click="loginWithPasskey"
+            :disabled="passkeyLoading || !passkeySupported"
+            class="w-full rounded-xl border border-emerald-300 px-4 py-3 font-semibold text-emerald-800 transition hover:bg-emerald-50 disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {{
+              passkeyLoading
+                ? "Memverifikasi passkey..."
+                : "Masuk dengan sidik jari / passkey"
+            }}
+          </button>
+          <p v-if="passkeyError" class="mt-2 text-center text-sm text-red-600">
+            {{ passkeyError }}
+          </p>
+          <p
+            v-else-if="!passkeySupported"
+            class="mt-2 text-center text-xs text-gray-500"
+          >
+            Passkey perlu browser/perangkat yang mendukung dan koneksi HTTPS
+            (localhost diizinkan untuk pengembangan).
+          </p>
 
           <p class="mt-6 text-center text-sm text-gray-600">
             Belum punya akun?

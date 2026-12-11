@@ -465,6 +465,14 @@ const confirmLogout = () => {
                 </span>
               </div>
 
+              <Link
+                href="/account/security"
+                class="text-xs font-semibold text-emerald-300 hover:text-emerald-200"
+                :class="$page.url.startsWith('/account/security') ? 'underline' : ''"
+              >
+                Keamanan akun
+              </Link>
+
               <button
                 @click="confirmLogout"
                 class="btn btn-secondary text-xs py-2 px-2 sm:px-3 hover:border-rose-500/50 hover:text-rose-400"
@@ -567,6 +575,17 @@ const confirmLogout = () => {
             "
           >
             Riwayat Laporan
+          </Link>
+          <Link
+            href="/account/security"
+            class="rounded-xl px-4 py-3 text-sm font-semibold transition-colors"
+            :class="
+              $page.url.startsWith('/account/security')
+                ? 'bg-emerald-500/10 text-emerald-400'
+                : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+            "
+          >
+            Keamanan akun
           </Link>
           <Link
             v-if="user.role === 'admin'"
