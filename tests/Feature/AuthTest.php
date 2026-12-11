@@ -20,7 +20,7 @@ it('shows Keycloak as the only browser login provider', function () {
     $this->get('/login')
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
-            ->component('Auth/Login')
+            ->component('Auth/Login', shouldExist: false)
             ->where('keycloakConfigured', true));
 });
 

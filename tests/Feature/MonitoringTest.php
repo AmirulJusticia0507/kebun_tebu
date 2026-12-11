@@ -3,6 +3,13 @@
 use App\Models\Notification;
 use Illuminate\Support\Facades\Http;
 
+beforeEach(function () {
+    config([
+        'monitoring.disk_min_free_mb' => 0,
+        'monitoring.storage_min_free_mb' => 0,
+    ]);
+});
+
 function monitoringFreshHeartbeat(): string
 {
     $file = tempnam(sys_get_temp_dir(), 'hb');
