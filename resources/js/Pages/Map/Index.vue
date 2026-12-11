@@ -94,15 +94,13 @@ const sugarcaneAreas = [
     name: "Sidomulyo, Binjai, Langkat",
     latitude: 3.68118,
     longitude: 98.49613,
-    sourceUrl:
-      "https://www.youtube.com/watch?v=Dh5QABDqT2U",
+    sourceUrl: "https://www.youtube.com/watch?v=Dh5QABDqT2U",
   },
   {
     name: "Ketiau, Lubuk Keliat, Ogan Ilir",
     latitude: -3.4272,
     longitude: 104.6494,
-    sourceUrl:
-      "https://repository.radenfatah.ac.id/14970/4/BAB%20III.pdf",
+    sourceUrl: "https://repository.radenfatah.ac.id/14970/4/BAB%20III.pdf",
   },
   {
     name: "Gunung Batin Baru, Terusan Nunyai, Lampung Tengah",
@@ -228,11 +226,13 @@ const initMap = () => {
     ]),
   ).addTo(map.value);
 
-  L.control.layers(
-    baseLayers,
-    { "Tebu indikatif — contoh lokasi di Jawa": caneAreaLayer },
-    { position: "topright", collapsed: true },
-  ).addTo(map.value);
+  L.control
+    .layers(
+      baseLayers,
+      { "Tebu indikatif — contoh lokasi di Jawa": caneAreaLayer },
+      { position: "topright", collapsed: true },
+    )
+    .addTo(map.value);
 
   loadMarkers();
   loadBlockLayers();
