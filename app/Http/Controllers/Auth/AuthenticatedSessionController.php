@@ -6,42 +6,37 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Validation\ValidationException;
-use Inertia\Inertia;
-use Inertia\Response;
+use Illuminate\Support\Facades\Crypt;
+use Illuminate\Support\Facades\Log;
+use Throwable;
 
 class AuthenticatedSessionController extends Controller
 {
-    public function create(): Response
-    {
-        return Inertia::render('Auth/Login');
-    }
-
-    public function store(Request $request): RedirectResponse
-    {
-        $request->validate([
-            'email' => ['required', 'email'],
-            'password' => ['required'],
-            'remember' => ['boolean'],
-        ]);
-
-        if (! Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
-            throw ValidationException::withMessages([
-                'email' => __('auth.failed'),
-            ]);
-        }
-
-        $request->session()->regenerate();
-
-        return redirect()->intended(route('dashboard', absolute: false));
-    }
-
     public function destroy(Request $request): RedirectResponse
     {
+        $idToken = null;
+
+        try {
+            $encryptedIdToken = $request->session()->pull('keycloak_id_token');
+            $idToken = is_string($encryptedIdToken) ? Crypt::decryptString($encryptedIdToken) : null;
+        } catch (Throwable $exception) {
+            Log::notice('Unable to retrieve Keycloak logout token.', ['exception' => $exception::class]);
+        }
+
         Auth::guard('web')->logout();
 
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($idToken && $issuer = config('services.keycloak.issuer_url')) {
+            $logoutUrl = rtrim($issuer, '/').'/protocol/openid-connect/logout';
+
+            return redirect()->away($logoutUrl.'?'.http_build_query([
+                'client_id' => config('services.keycloak.client_id'),
+                'id_token_hint' => $idToken,
+                'post_logout_redirect_uri' => url('/'),
+            ]));
+        }
 
         return redirect('/');
     }

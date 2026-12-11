@@ -3,10 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
@@ -15,34 +12,9 @@ class AuthController extends Controller
      */
     public function issueToken(Request $request)
     {
-        $request->validate([
-            'email' => 'required|email',
-            'password' => 'required|string',
-            'device_name' => 'nullable|string',
-        ]);
-
-        $user = User::where('email', $request->email)->first();
-
-        if (! $user || ! Hash::check($request->password, $user->password)) {
-            throw ValidationException::withMessages([
-                'email' => ['Kombinasi email dan password tidak sesuai.'],
-            ]);
-        }
-
-        $deviceName = $request->device_name ?? 'mobile_gis_client';
-        $token = $user->createToken($deviceName)->plainTextToken;
-
         return response()->json([
-            'status' => 'success',
-            'token_type' => 'Bearer',
-            'access_token' => $token,
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-            ],
-        ]);
+            'message' => 'Password-based API tokens are disabled. Authenticate with Keycloak using Authorization Code + PKCE.',
+        ], 410);
     }
 
     /**

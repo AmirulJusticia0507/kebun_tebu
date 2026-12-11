@@ -9,9 +9,9 @@ RUN npm run build
 FROM php:8.5-apache AS app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    git unzip libpq-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev \
+    git unzip libpq-dev libzip-dev libpng-dev libjpeg62-turbo-dev libfreetype6-dev libcurl4-openssl-dev \
     && docker-php-ext-configure gd --with-freetype --with-jpeg \
-    && docker-php-ext-install -j"$(nproc)" pdo_pgsql zip gd exif \
+    && docker-php-ext-install -j"$(nproc)" pdo_pgsql zip gd exif curl \
     && a2enmod rewrite headers \
     && rm -rf /var/lib/apt/lists/*
 

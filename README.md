@@ -53,7 +53,7 @@
 | Component | Technology | Version |
 |-----------|------------|---------|
 | Framework | Laravel | 13.x |
-| Auth | Laravel Sanctum | 4.x |
+| Auth | Keycloak OpenID Connect + OTP MFA | 26.x |
 | Queue/Jobs | Laravel Horizon + Redis | - |
 | Activity Log | spatie/laravel-activitylog | 4.x |
 | Permissions | spatie/laravel-permission | 8.x |
@@ -431,7 +431,10 @@ Production:  https://kebuntebu.id
 ```
 
 ### Authentication
-Gunakan **Laravel Sanctum** token atau session cookie (Inertia).
+Browser users authenticate through the self-hosted Keycloak realm with OTP MFA.
+The legacy password-to-Sanctum-token endpoint is disabled. Native clients currently
+need a Keycloak Authorization Code + PKCE to API-token exchange before they can use
+the Sanctum bearer-token endpoints. See `keycloak/README.md` for deployment setup.
 
 ### Endpoints Utama
 

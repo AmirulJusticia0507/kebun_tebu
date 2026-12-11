@@ -2,36 +2,25 @@
 
 use App\Http\Controllers\Auth\AuthenticatedSessionController;
 use App\Http\Controllers\Auth\ConfirmPasswordController;
-use App\Http\Controllers\Auth\NewPasswordController;
-use App\Http\Controllers\Auth\PasswordResetLinkController;
-use App\Http\Controllers\Auth\RegisteredUserController;
+use App\Http\Controllers\Auth\KeycloakAuthController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
-    Route::get('login', [AuthenticatedSessionController::class, 'create'])
+    Route::get('login', [KeycloakAuthController::class, 'redirect'])
         ->name('login');
 
-    Route::post('login', [AuthenticatedSessionController::class, 'store'])->middleware('throttle:5,1');
-
-    Route::get('register', [RegisteredUserController::class, 'create'])
-        ->name('register');
-
-    Route::post('register', [RegisteredUserController::class, 'store'])->middleware('throttle:5,1');
-
-    Route::get('forgot-password', [PasswordResetLinkController::class, 'create'])
-        ->name('password.request');
-
-    Route::post('forgot-password', [PasswordResetLinkController::class, 'store'])->middleware('throttle:5,1')
-        ->name('password.email');
-
-    Route::get('reset-password/{token}', [NewPasswordController::class, 'create'])
-        ->name('password.reset');
-
-    Route::post('reset-password', [NewPasswordController::class, 'store'])
-        ->name('password.update');
+    Route::get('register', fn () => redirect()->route('login'))->name('register');
+    Route::get('forgot-password', fn () => redirect()->route('login'))->name('password.request');
 });
 
+Route::get('auth/keycloak/callback', [KeycloakAuthController::class, 'callback'])
+    ->middleware('throttle:20,1')
+    ->name('keycloak.callback');
+
 Route::middleware('auth')->group(function () {
+    Route::get('auth/keycloak/step-up', [KeycloakAuthController::class, 'stepUp'])
+        ->name('keycloak.step-up');
+
     Route::get('confirm-password', [ConfirmPasswordController::class, 'create'])
         ->name('password.confirm');
 

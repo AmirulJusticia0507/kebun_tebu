@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 
 class UserController extends Controller
@@ -27,7 +26,6 @@ class UserController extends Controller
         $validated = $request->validate([
             'name' => 'required|string|max:100',
             'email' => 'required|email|unique:users,email',
-            'password' => 'required|string|min:8|confirmed',
             'role' => 'required|in:admin,field_officer',
             'phone_number' => 'nullable|string|max:20',
         ]);
@@ -35,14 +33,15 @@ class UserController extends Controller
         $newUser = User::create([
             'name' => $validated['name'],
             'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
+            // Laravel no longer authenticates passwords; Keycloak owns credentials.
+            'password' => bin2hex(random_bytes(32)),
             'role' => $validated['role'],
             'phone_number' => $validated['phone_number'] ?? null,
         ]);
 
         $newUser->assignRole($validated['role']);
 
-        return redirect()->route('admin.users.index')->with('success', 'Petugas berhasil ditambahkan.');
+        return redirect()->route('admin.users.index')->with('success', 'Data pengguna dibuat. Pengguna harus mendaftar di Keycloak memakai email terverifikasi yang sama; role yang ditetapkan di sini akan dipertahankan.');
     }
 
     public function update(Request $request, User $user)
@@ -64,17 +63,6 @@ class UserController extends Controller
         $user->syncRoles([$validated['role']]);
 
         return redirect()->route('admin.users.index')->with('success', 'Data petugas berhasil diperbarui.');
-    }
-
-    public function resetPassword(Request $request, User $user)
-    {
-        $validated = $request->validate([
-            'password' => 'required|string|min:8|confirmed',
-        ]);
-
-        $user->update(['password' => Hash::make($validated['password'])]);
-
-        return back()->with('success', 'Password berhasil direset.');
     }
 
     public function destroy(User $user)

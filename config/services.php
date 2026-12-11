@@ -7,6 +7,12 @@ return [
         'api_url' => env('TELEGRAM_API_URL', 'https://api.telegram.org'),
     ],
 
+    'keycloak' => [
+        'issuer_url' => env('KEYCLOAK_ISSUER_URL'),
+        'backchannel_url' => env('KEYCLOAK_BACKCHANNEL_URL', env('KEYCLOAK_ISSUER_URL')),
+        'client_id' => env('KEYCLOAK_CLIENT_ID', 'kebun-tebu'),
+    ],
+
     'leaflens' => [
         'url' => env('LEAFLENS_API_URL'),
     ],

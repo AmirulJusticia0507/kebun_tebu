@@ -10,27 +10,23 @@ defineProps({
 });
 
 const showCreateModal = ref(false);
-const showResetModal = ref(false);
-const editingUser = ref(null);
 
 const createForm = useForm({
   name: "",
   email: "",
-  password: "",
-  password_confirmation: "",
   role: "field_officer",
   phone_number: "",
 });
 
-const resetForm = useForm({
-  password: "",
-  password_confirmation: "",
-});
-
-const openResetModal = (u) => {
-  editingUser.value = u;
-  showResetModal.value = true;
-  resetForm.reset();
+const showKeycloakInstructions = (u) => {
+  Swal.fire({
+    title: "Akun Keycloak",
+    text: `${u.name} harus mendaftar dari halaman login menggunakan email ${u.email} dan memverifikasinya. Reset kata sandi dilakukan melalui tautan “Forgot Password” di halaman Keycloak.`,
+    icon: "info",
+    confirmButtonColor: "#10b981",
+    background: "#0f172a",
+    color: "#f8fafc",
+  });
 };
 
 const submitCreate = () => {
@@ -40,24 +36,7 @@ const submitCreate = () => {
       createForm.reset();
       Swal.fire({
         title: "Berhasil!",
-        text: "Pengguna/Petugas baru berhasil ditambahkan.",
-        icon: "success",
-        confirmButtonColor: "#10b981",
-        background: "#0f172a",
-        color: "#f8fafc",
-      });
-    },
-  });
-};
-
-const submitReset = () => {
-  resetForm.patch(route("admin.users.reset-password", editingUser.value.id), {
-    onSuccess: () => {
-      showResetModal.value = false;
-      editingUser.value = null;
-      Swal.fire({
-        title: "Password Direset!",
-        text: "Password pengguna berhasil diperbarui.",
+        text: "Data dibuat. Pengguna perlu mendaftar di Keycloak dengan email terverifikasi yang sama untuk mengaktifkan login.",
         icon: "success",
         confirmButtonColor: "#10b981",
         background: "#0f172a",
@@ -209,10 +188,10 @@ const roleClass = (r) =>
                 <td class="px-6 py-4 text-right">
                   <div class="flex items-center justify-end gap-2">
                     <button
-                      @click="openResetModal(u)"
+                      @click="showKeycloakInstructions(u)"
                       class="btn btn-secondary text-xs py-1.5 px-3 text-amber-400 hover:border-amber-500/50"
                     >
-                      🔑 Reset PW
+                      Akun Keycloak
                     </button>
                     <button
                       @click="deleteUser(u)"
@@ -291,26 +270,7 @@ const roleClass = (r) =>
               <option value="admin">Admin Kebun</option>
             </select>
           </div>
-          <div>
-            <label class="label">Password</label>
-            <input
-              type="password"
-              v-model="createForm.password"
-              class="input"
-              placeholder="Minimal 8 karakter"
-              required
-            />
-          </div>
-          <div>
-            <label class="label">Konfirmasi Password</label>
-            <input
-              type="password"
-              v-model="createForm.password_confirmation"
-              class="input"
-              placeholder="Ulangi password"
-              required
-            />
-          </div>
+          <p class="text-xs text-slate-400">Pengguna membuat kredensial melalui Keycloak. Minta mereka mendaftar menggunakan email di atas dan memverifikasinya; sistem akan menerapkan role ini saat login pertama.</p>
           <div class="flex gap-2 pt-4 border-t border-slate-800">
             <button
               type="submit"
@@ -331,68 +291,5 @@ const roleClass = (r) =>
       </div>
     </div>
 
-    <!-- Reset Password Modal -->
-    <div
-      v-if="showResetModal"
-      class="fixed inset-0 bg-slate-950/80 backdrop-blur-md z-50 flex items-center justify-center p-4"
-    >
-      <div
-        class="glass-panel w-full max-w-sm p-6 rounded-2xl border border-slate-800 shadow-2xl"
-      >
-        <div
-          class="flex items-center justify-between mb-4 pb-3 border-b border-slate-800"
-        >
-          <h2 class="text-lg font-bold text-slate-100">Reset Password</h2>
-          <button
-            @click="showResetModal = false"
-            class="text-slate-400 hover:text-slate-200"
-          >
-            ✕
-          </button>
-        </div>
-        <p class="text-xs text-slate-400 mb-4">
-          Set password baru untuk akun
-          <strong class="text-slate-200">{{ editingUser?.name }}</strong>
-        </p>
-        <form @submit.prevent="submitReset" class="space-y-3">
-          <div>
-            <label class="label">Password Baru</label>
-            <input
-              type="password"
-              v-model="resetForm.password"
-              class="input"
-              placeholder="Minimal 8 karakter"
-              required
-            />
-          </div>
-          <div>
-            <label class="label">Konfirmasi Password Baru</label>
-            <input
-              type="password"
-              v-model="resetForm.password_confirmation"
-              class="input"
-              placeholder="Ulangi password"
-              required
-            />
-          </div>
-          <div class="flex gap-2 pt-4 border-t border-slate-800">
-            <button
-              type="submit"
-              :disabled="resetForm.processing"
-              class="btn-primary flex-1"
-            >
-              {{ resetForm.processing ? "Resetting..." : "Reset Password" }}
-            </button>
-            <button
-              type="button"
-              @click="showResetModal = false"
-              class="btn-secondary flex-1"
-            >
-              Batal
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
   </AppLayout>
 </template>

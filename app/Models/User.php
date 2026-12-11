@@ -31,6 +31,7 @@ class User extends Authenticatable implements PasskeyUser
     protected $hidden = [
         'password',
         'remember_token',
+        'keycloak_sub',
     ];
 
     protected static function booted(): void
