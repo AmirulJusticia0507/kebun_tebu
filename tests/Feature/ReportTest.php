@@ -15,18 +15,10 @@ it('user can access login page', function () {
     $response->assertSee('id="app"', false);
 });
 
-it('user can register with valid data', function () {
-    $response = $this->post('/register', [
-        'name' => 'Test User',
-        'email' => 'test@example.com',
-        'password' => 'password123',
-        'password_confirmation' => 'password123',
-        'phone_number' => '08123456789',
-    ]);
+it('sends user registration to Keycloak', function () {
+    $this->get('/register')->assertRedirect('/login');
 
-    $response->assertRedirect('/dashboard');
-    $this->assertAuthenticated('web');
-    $this->assertDatabaseHas('users', ['email' => 'test@example.com', 'role' => 'field_officer']);
+    $this->assertDatabaseMissing('users', ['email' => 'test@example.com']);
 });
 
 it('guest user cannot access dashboard', function () {

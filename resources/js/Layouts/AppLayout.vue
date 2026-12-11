@@ -468,7 +468,9 @@ const confirmLogout = () => {
               <Link
                 href="/account/security"
                 class="text-xs font-semibold text-emerald-300 hover:text-emerald-200"
-                :class="$page.url.startsWith('/account/security') ? 'underline' : ''"
+                :class="
+                  $page.url.startsWith('/account/security') ? 'underline' : ''
+                "
               >
                 Keamanan akun
               </Link>

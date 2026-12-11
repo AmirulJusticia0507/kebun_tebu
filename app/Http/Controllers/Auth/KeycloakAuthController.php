@@ -13,8 +13,8 @@ use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 use Jumbojett\OpenIDConnectClient;
-use Throwable;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Throwable;
 
 class KeycloakAuthController extends Controller
 {

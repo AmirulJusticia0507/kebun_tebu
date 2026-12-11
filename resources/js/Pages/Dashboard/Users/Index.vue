@@ -270,7 +270,11 @@ const roleClass = (r) =>
               <option value="admin">Admin Kebun</option>
             </select>
           </div>
-          <p class="text-xs text-slate-400">Pengguna membuat kredensial melalui Keycloak. Minta mereka mendaftar menggunakan email di atas dan memverifikasinya; sistem akan menerapkan role ini saat login pertama.</p>
+          <p class="text-xs text-slate-400">
+            Pengguna membuat kredensial melalui Keycloak. Minta mereka mendaftar
+            menggunakan email di atas dan memverifikasinya; sistem akan
+            menerapkan role ini saat login pertama.
+          </p>
           <div class="flex gap-2 pt-4 border-t border-slate-800">
             <button
               type="submit"
@@ -290,6 +294,5 @@ const roleClass = (r) =>
         </form>
       </div>
     </div>
-
   </AppLayout>
 </template>

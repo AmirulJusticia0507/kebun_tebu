@@ -54,7 +54,11 @@ defineProps({
             Autentikasi aman melalui Keycloak dengan OTP atau passkey.
           </p>
 
-          <p v-if="errors?.keycloak" class="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700" role="alert">
+          <p
+            v-if="errors?.keycloak"
+            class="mt-5 rounded-lg bg-red-50 p-3 text-sm text-red-700"
+            role="alert"
+          >
             {{ errors.keycloak }}
           </p>
 
@@ -65,7 +69,10 @@ defineProps({
           >
             Lanjutkan ke Keycloak
           </a>
-          <p v-else class="mt-6 rounded-lg bg-amber-50 p-3 text-sm text-amber-800">
+          <p
+            v-else
+            class="mt-6 rounded-lg bg-amber-50 p-3 text-sm text-amber-800"
+          >
             Keycloak belum dikonfigurasi. Isi variabel KEYCLOAK di file .env dan
             jalankan layanannya melalui Docker Compose.
           </p>

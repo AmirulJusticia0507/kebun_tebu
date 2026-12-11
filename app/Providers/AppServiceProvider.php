@@ -3,8 +3,8 @@
 namespace App\Providers;
 
 use App\Database\Connectors\PostgresConnector;
-use Laravel\Passkeys\Passkeys;
 use Illuminate\Support\ServiceProvider;
+use Laravel\Passkeys\Passkeys;
 
 class AppServiceProvider extends ServiceProvider
 {

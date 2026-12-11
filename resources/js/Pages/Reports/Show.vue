@@ -229,7 +229,11 @@ const statusClass = (s) =>
             class="mt-2 text-sm text-amber-700"
             role="status"
           >
-            {{ report.leaflens_status === "queued" ? "Menunggu antrean analisis…" : "LeafLens sedang menganalisis foto…" }}
+            {{
+              report.leaflens_status === "queued"
+                ? "Menunggu antrean analisis…"
+                : "LeafLens sedang menganalisis foto…"
+            }}
             Halaman diperbarui otomatis.
           </p>
           <p
@@ -249,13 +253,24 @@ const statusClass = (s) =>
             <div>
               <p class="font-semibold text-gray-900">
                 {{ report.leaflens_analysis.plant_name }}
-                <span v-if="report.leaflens_analysis.scientific_name" class="font-normal italic text-gray-600">
+                <span
+                  v-if="report.leaflens_analysis.scientific_name"
+                  class="font-normal italic text-gray-600"
+                >
                   ({{ report.leaflens_analysis.scientific_name }})
                 </span>
               </p>
               <p class="mt-1 text-sm text-gray-700">
-                Kondisi: {{ report.leaflens_analysis.health_status || "Tidak diketahui" }}
-                · Keyakinan {{ Math.round((report.leaflens_analysis.confidence_score || 0) * 100) }}%
+                Kondisi:
+                {{
+                  report.leaflens_analysis.health_status || "Tidak diketahui"
+                }}
+                · Keyakinan
+                {{
+                  Math.round(
+                    (report.leaflens_analysis.confidence_score || 0) * 100,
+                  )
+                }}%
               </p>
             </div>
             <p class="text-sm text-gray-700">
@@ -265,12 +280,17 @@ const statusClass = (s) =>
               v-if="report.leaflens_analysis.treatment_steps?.length"
               class="list-inside list-disc space-y-1 text-sm text-gray-700"
             >
-              <li v-for="(step, index) in report.leaflens_analysis.treatment_steps" :key="index">
+              <li
+                v-for="(step, index) in report.leaflens_analysis
+                  .treatment_steps"
+                :key="index"
+              >
                 {{ step }}
               </li>
             </ul>
             <p class="text-xs text-gray-500">
-              Hasil AI adalah panduan awal. Verifikasi kondisi lapangan sebelum mengambil tindakan.
+              Hasil AI adalah panduan awal. Verifikasi kondisi lapangan sebelum
+              mengambil tindakan.
             </p>
           </div>
         </section>

@@ -8,11 +8,8 @@ it('completes the offline first journey from login to map', function () {
     $officer = makeFieldOfficer();
     $category = Category::factory()->create();
 
-    // 1. Login di perangkat mobile
-    $this->post('/login', [
-        'email' => $officer->email,
-        'password' => 'password',
-    ])->assertRedirect('/dashboard');
+    // 1. Request arrives with the authenticated Keycloak-backed web session.
+    $this->actingAs($officer);
     $this->assertAuthenticated();
 
     // 2. Online: kirim laporan langsung dari form
@@ -89,12 +86,11 @@ it('keeps offline drafts isolated between user sessions', function () {
         'longitude' => 110.1,
     ];
 
-    $this->post('/login', ['email' => $officerA->email, 'password' => 'password'])
-        ->assertRedirect('/dashboard');
+    $this->actingAs($officerA);
     $this->postJson('/reports/sync', ['drafts' => [$draft]])->assertJsonPath('created_count', 1);
 
     $this->post('/logout');
-    $this->post('/login', ['email' => $officerB->email, 'password' => 'password']);
+    $this->actingAs($officerB);
 
     $this->postJson('/reports/sync', ['drafts' => [
         array_merge($draft, ['title' => 'Draft milik B']),
