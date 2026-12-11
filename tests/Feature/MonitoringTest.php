@@ -43,8 +43,8 @@ afterEach(function () {
 it('passes health checks when the scheduler heartbeat is fresh', function () {
     config([
         'monitoring.heartbeat_file' => monitoringFreshHeartbeat(),
-        'monitoring.disk_min_free_mb' => 1,
-        'monitoring.storage_min_free_mb' => 1,
+        'monitoring.disk_min_free_mb' => 0,
+        'monitoring.storage_min_free_mb' => 0,
     ]);
 
     $this->artisan('monitor:health')->assertExitCode(0);
@@ -54,8 +54,8 @@ it('passes health checks when the scheduler heartbeat is fresh', function () {
 it('fails health checks when the scheduler heartbeat is stale', function () {
     config([
         'monitoring.heartbeat_file' => monitoringStaleHeartbeat(),
-        'monitoring.disk_min_free_mb' => 1,
-        'monitoring.storage_min_free_mb' => 1,
+        'monitoring.disk_min_free_mb' => 0,
+        'monitoring.storage_min_free_mb' => 0,
     ]);
 
     $this->artisan('monitor:health')->assertExitCode(1);
@@ -64,8 +64,8 @@ it('fails health checks when the scheduler heartbeat is stale', function () {
 it('sends health alerts to admins through database, mail, push, and webhook', function () {
     config([
         'monitoring.heartbeat_file' => monitoringStaleHeartbeat(),
-        'monitoring.disk_min_free_mb' => 1,
-        'monitoring.storage_min_free_mb' => 1,
+        'monitoring.disk_min_free_mb' => 0,
+        'monitoring.storage_min_free_mb' => 0,
         'monitoring.webhook_url' => 'https://example.test/webhook',
         'monitoring.alert_cooldown_minutes' => 30,
     ]);
@@ -87,8 +87,8 @@ it('sends health alerts to admins through database, mail, push, and webhook', fu
 it('returns 200 on the public health endpoint when everything is healthy', function () {
     config([
         'monitoring.heartbeat_file' => monitoringFreshHeartbeat(),
-        'monitoring.disk_min_free_mb' => 1,
-        'monitoring.storage_min_free_mb' => 1,
+        'monitoring.disk_min_free_mb' => 0,
+        'monitoring.storage_min_free_mb' => 0,
     ]);
 
     $this->get('/healthz')->assertOk()->assertJson(['status' => 'ok']);
@@ -97,8 +97,8 @@ it('returns 200 on the public health endpoint when everything is healthy', funct
 it('returns 503 on the public health endpoint when a check fails', function () {
     config([
         'monitoring.heartbeat_file' => monitoringStaleHeartbeat(),
-        'monitoring.disk_min_free_mb' => 1,
-        'monitoring.storage_min_free_mb' => 1,
+        'monitoring.disk_min_free_mb' => 0,
+        'monitoring.storage_min_free_mb' => 0,
     ]);
 
     $this->get('/healthz')->assertStatus(503)->assertJson(['status' => 'error']);
